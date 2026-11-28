@@ -11,9 +11,21 @@ target_compile_definitions(common_platform_config INTERFACE
     $<$<PLATFORM_ID:Windows>:WIN32>
     $<$<PLATFORM_ID:Darwin>:MACOS>
     $<$<PLATFORM_ID:Linux>:LINUX>
-    $<$<CXX_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>)
+    $<$<C_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>
+)
 
-add_subdirectory(third_party)
+target_compile_options(common_platform_config INTERFACE
+    $<$<OR:$<C_COMPILER_ID:GNU>,$<C_COMPILER_ID:Clang>>:-Wall -Wextra -Wpedantic>
+    $<$<C_COMPILER_ID:MSVC>:/W4>
+)
+
+if(MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:C>:/std:c11>) # MSVC treats C99/C11 under /std:c11
+else()
+    add_compile_options($<$<COMPILE_LANGUAGE:C>:-std=c99>)
+endif()
+
+add_subdirectory(ext)
 
 add_subdirectory(jui)
 add_subdirectory(jui_sandbox)

@@ -22,7 +22,11 @@ void* arena_push(arena* Arena, const u64 Size)
   assert(Arena->Position + Size <= Arena->Capacity);
 
   // Retrieve the current position of the marker prior to incrementing it.
-  void* Memory = Arena->Base + Arena->Position;
+  // Adding to a void* is a GCC/clang extension. Cast this to a `char*` to indicate how many bytes to move ahead in memory.
+  //
+  //  ex: `(char*)Arena->Base + (Arena->Position * 1)` //< To the compiler
+  //      `(uint8)Arena->Base + (Arena->Position * 8)` //< To the compiler
+  void* Memory = ((char*)Arena->Base) + Arena->Position;
   Arena->Position += Size;
 
   return Memory;

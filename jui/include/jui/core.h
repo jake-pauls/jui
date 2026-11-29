@@ -5,6 +5,31 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+/* Macros */
+
+#define MARK_UNUSED(X) (void)(X)
+
+#if WIN32
+  #define ALIGNOF(Type) __alignof(Type)
+#else
+  #define ALIGNOF(Type) __alignof__(Type)
+#endif
+
+#define KB_TO_BYTES(Kb) ((Kb)*1024)
+
+#if WIN32
+  #define DEBUGBREAK __debugbreak()
+#else
+  #include <signal.h>
+  #define DEBUGBREAK raise(SIGTRAP)
+#endif
+
+#define ASSERT(X)   \
+  if (!(X))         \
+  {                 \
+    DEBUGBREAK;     \
+  }                 \
+
 /* Forward Declarations */
 
 struct arena;
@@ -97,3 +122,10 @@ char* str_to_cstr(struct arena* Arena, const jui_str* View);
 /// \param Str Input string to hash.
 /// \remarks <a href="http://www.csegyorku.ca/~oz/hash.html">Reference</a>
 u64 hash_djb2(const uchar* Str);
+
+/* Math */
+
+/// \brief Checks if the provided integer \p x is a power of two. 
+/// \param x The integer to check. 
+/// \return <c>true</c> if the integer is a power of two, otherwise <c>false</c>.
+bool is_power_of_two(u64 x);

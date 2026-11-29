@@ -52,3 +52,8 @@ u64 hash_djb2(const uchar* Str)
 
   return Hash;
 }
+
+bool is_power_of_two(u64 X)
+{
+  return (X & (X-1)) == 0;
+}

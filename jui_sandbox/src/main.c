@@ -80,30 +80,6 @@ int main()
       }
     }
 
-    // Second window
-    // if (jui_begin("Window Two", 128, 128))
-    // {
-    //   const char* LabelText = "Some label";
-    //   jui_label(LabelText, 10, 20);
-    //   if (jui_button("Two", 10, 40, 55, 45))
-    //   {
-    //     printf("Hit the button in the second window!\n");
-    //   }
-    // }
-    // jui_end();
-
-    // Third window
-    // if (jui_begin("Window Three", 128, 148))
-    // {
-    //   const char* LabelText = "Some label";
-    //   jui_label(LabelText, 10, 20);
-    //   if (jui_button("Three", 10, 40, 55, 45))
-    //   {
-    //     printf("Hit the button in the third window!\n");
-    //   }
-    // }
-    // jui_end();
-
     // Render the UI
     jui_render();
 

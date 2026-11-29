@@ -8,9 +8,8 @@
 #include <stdlib.h>
 
 #define MAXIMUM_DRAW_LIST_SIZE_PER_FRAME (1000)
-// TODO(jake): Implement byte helpers - (~8kB each)
-#define MAXIMUM_FRAME_ARENA_SIZE_BYTES (8192)
-#define MAXIMUM_APP_ARENA_SIZE_BYTES (8192)
+#define MAXIMUM_FRAME_ARENA_SIZE_BYTES (KB_TO_BYTES(24))
+#define MAXIMUM_APP_ARENA_SIZE_BYTES (KB_TO_BYTES(24))
 
 #define DEFAULT_WIDGET_ID (0)
 
@@ -114,8 +113,8 @@ static jui_state State = {.MouseX = 0,
                           .MousePressed = false,
                           .MouseReleased = false,
                           .MouseClicked = false,
-                          .AppArena = {.Base = NULL, .Position = 0},
-                          .FrameArena = {.Base = NULL, .Position = 0},
+                          .AppArena = {.Base = NULL, .Offset = 0},
+                          .FrameArena = {.Base = NULL, .Offset = 0},
                           .DrawList = {.Array = {0}, .Count = 0},
                           .HotItemId = DEFAULT_WIDGET_ID,
                           .ActiveItemId = DEFAULT_WIDGET_ID};
@@ -328,8 +327,8 @@ static void jui_box_submit_draw_command(const jui_rect Rect, const jui_color Col
   }
   else if (jui_is_hot(Interaction))
   {
-    // 8% opacity for hover colors (255 * 0.08 ~= 204).
-    const jui_color EightPercentWhite = {.R = 255, .G = 255, .B = 255, .A = 204};
+    // 8% opacity for hover colors (255 * 0.08 ~= 20.4).
+    const jui_color EightPercentWhite = {.R = 255, .G = 255, .B = 255, .A = 21};
     jui_create_draw_rect_command(Rect, EightPercentWhite);
   }
 }
@@ -363,7 +362,7 @@ static jui_box* jui_box_create(arena* Arena, const jui_rect Rect, const jui_id I
     }
 
     // The button is in it's "active" state when it's hot and the mouse is down.
-    if ((jui_is_box_hot(Box->BoxFlags) && State.MouseDown && State.ActiveItemId == DEFAULT_WIDGET_ID) || State.ActiveItemId == Box->Id)
+    if ((jui_is_box_hot(Box->BoxFlags) && State.MousePressed && State.ActiveItemId == DEFAULT_WIDGET_ID) || State.ActiveItemId == Box->Id)
     {
       Box->BoxFlags |= JuiBoxFlags_Active;
       State.ActiveItemId = Box->Id;
@@ -412,7 +411,7 @@ void jui_label(const char* Text, const f32 X, const f32 Y)
   const jui_v2 LabelPosition = {.X = X, .Y = Y};
   const jui_str TextString = str_create_from_cstr(Text);
 
-  // Check if an extra (invisible) identifier is appended to the string.
+  // Check if an extra (invisible) identifier is appended to the string, remove it if it exists.
   const char* IdentifierIndex = strstr(Text, "###");
   if (IdentifierIndex != NULL)
   {
@@ -487,8 +486,7 @@ bool jui_button(const char* Text, const f32 X, const f32 Y, const f32 W, const f
   jui_box_submit_draw_command(Rect, Color, Interaction);
 
   // TODO(jake): Needs to check parent container position.
-  const jui_v2 TextPosition = {.X = X, .Y = Y + H / 2.0f};
-  jui_text_submit_draw_command(TextPosition, &TextString);
+  jui_label(TextString.Data, X, Y + H / 2.0f);
 
   return jui_is_clicked(Interaction);
 }
